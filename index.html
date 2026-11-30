@@ -1945,6 +1945,7 @@ self.addEventListener('fetch', (event) => {
     function ensureLeafletMapInstance() {
       if (!state.leafletReady || !window.L) return false;
       if (map) {
+        if (map.doubleClickZoom) map.doubleClickZoom.disable();
         map.invalidateSize();
         return true;
       }
@@ -1955,8 +1956,13 @@ self.addEventListener('fetch', (event) => {
       map = L.map('leafletMap', {
         center: [13.374895, 121.176448],
         zoom: 14,
-        zoomControl: true
+        zoomControl: true,
+        doubleClickZoom: false
       });
+
+      if (map && map.doubleClickZoom) {
+        map.doubleClickZoom.disable();
+      }
 
       const attachTileCacheListener = (tileLayer) => {
         tileLayer.on('tileload', (e) => {
@@ -2479,6 +2485,18 @@ self.addEventListener('fetch', (event) => {
           },
           { passive: false }
         );
+
+        // Explicitly block double-click zoom or unwanted browser double-click selection on the map container and offline canvas
+        const mapViewport = document.querySelector('.map-viewport');
+        if (mapViewport) {
+          mapViewport.addEventListener('dblclick', (e) => {
+            e.preventDefault();
+          });
+        }
+        canvas.addEventListener('dblclick', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+        });
 
         // Tap / click pin selection
         canvas.addEventListener('click', (e) => {
