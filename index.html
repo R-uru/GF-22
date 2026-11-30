@@ -1,0 +1,2990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GPS Telemetry" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>GPS Telemetry Map Viewer</title>
+  <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180" />
+  <link id="faviconLink" rel="icon" type="image/png" />
+  <link id="manifestLink" rel="manifest" />
+  <style>
+    /* =========================================================================
+       1. SELF-CONTAINED DARK-MODE DESIGN SYSTEM (ZERO EXTERNAL CSS REQUIRED)
+       ========================================================================= */
+    :root {
+      --bg-app: #090d16;
+      --bg-panel: #0f172a;
+      --bg-card: #0b1222;
+      --bg-elevated: #1e293b;
+      --bg-hover: #273549;
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(148, 163, 184, 0.34);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-sky: #38bdf8;
+      --accent-sky-hover: #7dd3fc;
+      --accent-emerald: #34d399;
+      --accent-emerald-hover: #6ee7b7;
+      --accent-amber: #fbbf24;
+      --accent-amber-hover: #fcd34d;
+      --accent-rose: #fb7185;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      padding-bottom: var(--safe-bottom);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .font-mono {
+      font-family: var(--font-mono);
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding-top: var(--safe-top);
+      padding-left: var(--safe-left);
+      padding-right: var(--safe-right);
+    }
+
+    .header-inner {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 0.75rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 640px) {
+      .header-inner {
+        padding: 0.85rem 1.5rem;
+      }
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 0.75rem;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(52, 211, 153, 0.16));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent-sky);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+
+    @media (min-width: 640px) {
+      .brand-title {
+        font-size: 1.125rem;
+      }
+    }
+
+    .brand-subtitle {
+      margin: 0.15rem 0 0;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .header-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.75rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.28rem 0.65rem;
+      border-radius: 9999px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .pill-sky {
+      border-color: rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+    }
+
+    .pill-emerald {
+      border-color: rgba(52, 211, 153, 0.35);
+      background: rgba(52, 211, 153, 0.12);
+      color: #6ee7b7;
+    }
+
+    .pill-amber {
+      border-color: rgba(251, 191, 36, 0.35);
+      background: rgba(251, 191, 36, 0.12);
+      color: #fcd34d;
+    }
+
+    .status-dot {
+      width: 0.45rem;
+      height: 0.45rem;
+      border-radius: 9999px;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      position: relative;
+      z-index: 20;
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.62rem 0.85rem;
+      border-radius: 0.75rem;
+      font-family: var(--font-sans);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      line-height: 1.2;
+      border: 1px solid transparent;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s ease, transform 0.1s ease, border-color 0.15s ease, opacity 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn svg, .btn span {
+      pointer-events: none;
+    }
+
+    .btn-sm {
+      padding: 0.42rem 0.72rem;
+      font-size: 0.75rem;
+      border-radius: 0.65rem;
+    }
+
+    .btn-sky {
+      background: var(--accent-sky);
+      color: #06101d;
+      box-shadow: 0 6px 16px rgba(56, 189, 248, 0.22);
+    }
+    .btn-sky:hover { background: var(--accent-sky-hover); }
+
+    .btn-emerald {
+      background: var(--accent-emerald);
+      color: #051610;
+      box-shadow: 0 6px 16px rgba(52, 211, 153, 0.2);
+    }
+    .btn-emerald:hover { background: var(--accent-emerald-hover); }
+
+    .btn-amber {
+      background: var(--accent-amber);
+      color: #171003;
+      box-shadow: 0 6px 16px rgba(251, 191, 36, 0.18);
+    }
+    .btn-amber:hover { background: var(--accent-amber-hover); }
+
+    .btn-dark {
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      border-color: var(--border-subtle);
+    }
+    .btn-dark:hover {
+      background: var(--bg-elevated);
+      color: #ffffff;
+      border-color: var(--border-strong);
+    }
+
+    .btn-danger {
+      background: var(--bg-card);
+      color: #fda4af;
+      border-color: rgba(251, 113, 133, 0.28);
+    }
+    .btn-danger:hover {
+      background: rgba(136, 19, 55, 0.35);
+      border-color: rgba(251, 113, 133, 0.5);
+      color: #ffe4e6;
+    }
+
+    .btn-install {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(52, 211, 153, 0.2));
+      color: #e0f2fe;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .btn-install:hover {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.32), rgba(52, 211, 153, 0.3));
+      border-color: rgba(56, 189, 248, 0.7);
+    }
+
+    /* Main Grid Layout */
+    .workspace {
+      flex: 1;
+      width: 100%;
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 1rem;
+      padding-left: max(1rem, var(--safe-left));
+      padding-right: max(1rem, var(--safe-right));
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.15rem;
+      align-items: start;
+    }
+
+    @media (min-width: 640px) {
+      .workspace {
+        padding: 1.25rem 1.5rem;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .workspace {
+        grid-template-columns: 5fr 7fr;
+      }
+    }
+
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 1rem;
+      padding: 1rem;
+      box-shadow: 0 18px 35px -15px rgba(0, 0, 0, 0.65);
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 1.25rem;
+      }
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .card-hint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* Textarea */
+    .telemetry-textarea {
+      width: 100%;
+      min-height: 5.5rem;
+      resize: vertical;
+      border-radius: 0.75rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: #e0f2fe;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      line-height: 1.55;
+      padding: 0.75rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .telemetry-textarea:focus {
+      border-color: var(--accent-sky);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    .telemetry-textarea::placeholder {
+      color: #475569;
+    }
+
+    /* Action Grid */
+    .action-grid {
+      position: relative;
+      z-index: 20;
+      pointer-events: auto;
+      margin-top: 0.85rem;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.55rem;
+    }
+
+    @media (min-width: 540px) {
+      .action-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    /* Status Banner */
+    .status-banner {
+      margin-top: 0.85rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      padding: 0.65rem 0.85rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    .status-ok {
+      border-color: rgba(52, 211, 153, 0.35);
+      background: rgba(6, 78, 59, 0.28);
+      color: #a7f3d0;
+    }
+
+    .status-err {
+      border-color: rgba(251, 113, 133, 0.45);
+      background: rgba(136, 19, 55, 0.28);
+      color: #fecdd3;
+    }
+
+    .format-notes {
+      margin-top: 0.8rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .format-notes code {
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+      word-break: break-all;
+    }
+
+    /* History List */
+    .empty-box {
+      border-radius: 0.75rem;
+      border: 1px dashed var(--border-strong);
+      padding: 1.25rem;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .points-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-height: 330px;
+      overflow-y: auto;
+    }
+
+    .point-item-btn {
+      width: 100%;
+      text-align: left;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      padding: 0.7rem 0.85rem;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .point-item-btn:hover {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+    }
+
+    .point-item-btn.selected {
+      border-color: rgba(56, 189, 248, 0.65);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .point-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .point-item-meta {
+      margin-top: 0.35rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .meta-badge {
+      padding: 0.1rem 0.4rem;
+      border-radius: 0.35rem;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    /* Right Column: Map Card */
+    .map-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 1rem;
+      overflow: hidden;
+      box-shadow: 0 22px 45px -15px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      height: 520px;
+      min-width: 0;
+    }
+
+    @media (min-width: 640px) {
+      .map-card {
+        height: 600px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .map-card {
+        position: sticky;
+        top: calc(4.75rem + var(--safe-top));
+        height: calc(100vh - 6.25rem - var(--safe-top));
+        min-height: 580px;
+      }
+    }
+
+    .map-toolbar {
+      padding: 0.65rem 0.9rem;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      z-index: 10;
+    }
+
+    .layer-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.75rem;
+    }
+
+    .layer-btn {
+      padding: 0.35rem 0.65rem;
+      border-radius: 0.55rem;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .layer-btn:hover {
+      color: #ffffff;
+      border-color: var(--border-strong);
+    }
+
+    .layer-btn.active {
+      background: var(--accent-sky);
+      color: #06101d;
+      border-color: var(--accent-sky);
+      font-weight: 700;
+    }
+
+    .map-subbar {
+      padding: 0.55rem 0.9rem;
+      background: rgba(15, 23, 42, 0.96);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      z-index: 10;
+    }
+
+    .active-readout {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+
+    .map-viewport {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: var(--bg-app);
+      overflow: hidden;
+    }
+
+    #leafletMap {
+      width: 100%;
+      height: 100%;
+      min-height: 320px;
+      z-index: 1;
+    }
+
+    /* Offline Tactical Graticule & Vector Canvas */
+    .offline-grid-view {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .offline-grid-hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.5rem 0.85rem;
+      background: rgba(15, 23, 42, 0.92);
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.72rem;
+      color: #fde68a;
+    }
+
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: var(--font-mono);
+    }
+
+    .hud-btn {
+      padding: 0.25rem 0.55rem;
+      border-radius: 0.45rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: #f8fafc;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .hud-btn:hover {
+      background: var(--bg-hover);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 220px;
+      overflow: hidden;
+    }
+
+    #offlineCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #offlineCanvas:active {
+      cursor: grabbing;
+    }
+
+    .canvas-footer-readout {
+      pointer-events: none;
+      position: absolute;
+      bottom: 0.65rem;
+      left: 0.65rem;
+      right: 0.65rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      padding: 0.38rem 0.65rem;
+      border-radius: 0.55rem;
+      background: rgba(9, 13, 22, 0.88);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+    }
+
+    /* Modals & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(4, 7, 14, 0.84);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      padding-top: max(1rem, var(--safe-top));
+      padding-bottom: max(1rem, var(--safe-bottom));
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 34rem;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 1rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      padding: 1.25rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .modal-desc {
+      margin: 0.25rem 0 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .step-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.65rem 0.75rem;
+      border-radius: 0.75rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .step-num {
+      width: 1.35rem;
+      height: 1.35rem;
+      border-radius: 9999px;
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 0.05rem;
+    }
+
+    .info-callout {
+      border-radius: 0.75rem;
+      background: rgba(56, 189, 248, 0.09);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 0.7rem 0.85rem;
+      font-size: 0.74rem;
+      line-height: 1.5;
+      color: #bae6fd;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.55rem;
+      margin-top: 0.2rem;
+    }
+
+    .toast-banner {
+      position: fixed;
+      right: 1rem;
+      bottom: calc(1rem + var(--safe-bottom));
+      z-index: 70;
+      max-width: 22rem;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.7rem 0.95rem;
+      border-radius: 0.85rem;
+      background: var(--bg-panel);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #f8fafc;
+      font-size: 0.8rem;
+      font-weight: 500;
+      box-shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.8);
+      transform: translateY(130%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .toast-banner.visible {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Leaflet dark popup overrides */
+    .leaflet-popup-content-wrapper,
+    .leaflet-popup-tip {
+      background: #0f172a !important;
+      color: #f8fafc !important;
+      border: 1px solid rgba(148, 163, 184, 0.3) !important;
+      border-radius: 0.75rem !important;
+    }
+    .leaflet-control-attribution {
+      background: rgba(9, 13, 22, 0.85) !important;
+      color: #94a3b8 !important;
+      font-size: 10px !important;
+    }
+    .leaflet-control-attribution a {
+      color: #38bdf8 !important;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+  </style>
+</head>
+<body>
+  <!-- Sticky Top Header with iOS Safe-Area Support -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z" />
+            <circle cx="12" cy="9" r="2.5" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">GPS Telemetry Map Viewer</h1>
+          <p class="brand-subtitle">Offline-ready NMEA &amp; decimal plotter · Installable iOS / Android Web App</p>
+        </div>
+      </div>
+
+      <div class="header-badges">
+        <span id="networkStatusPill" class="pill pill-emerald">
+          <span class="status-dot"></span>
+          <span id="networkStatusText">Online · Offline Ready</span>
+        </span>
+        <span id="leafletStatusBadge" class="pill pill-sky">Initializing map…</span>
+        <span id="pointCounterBadge" class="pill">0 pts</span>
+        <span id="trailDistanceBadge" class="pill pill-emerald">0.00 km</span>
+        <button id="installAppBtn" type="button" class="btn btn-sm btn-install">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+          </svg>
+          <span>Install App (iOS / Android)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Banner -->
+  <div id="toastBanner" role="status" aria-live="polite" class="toast-banner">
+    <span style="width:8px;height:8px;border-radius:9999px;background:#38bdf8;flex-shrink:0;"></span>
+    <span id="toastMessage">Ready</span>
+  </div>
+
+  <!-- Fallback Paste Modal -->
+  <div id="pasteFallbackModal" class="hidden modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pasteModalTitle">
+    <div class="modal-card">
+      <div class="modal-top">
+        <div>
+          <h2 id="pasteModalTitle" class="modal-title">Paste Telemetry Text</h2>
+          <p id="pasteModalReason" class="modal-desc">
+            Clipboard read was blocked or unavailable. Paste your telemetry below (Ctrl+V / Cmd+V or long-press Paste on iOS).
+          </p>
+        </div>
+        <button id="closePasteModalBtn" type="button" class="btn btn-sm btn-dark" aria-label="Close paste modal">✕</button>
+      </div>
+
+      <textarea
+        id="fallbackPasteTextarea"
+        rows="4"
+        spellcheck="false"
+        placeholder="Paste here, e.g. ST:2026/11/30 11:11:48&12110.5869E&1322.4937N&AL:00000000&ST:40400002"
+        class="telemetry-textarea"
+      ></textarea>
+
+      <div class="modal-actions">
+        <button id="cancelPasteModalBtn" type="button" class="btn btn-dark">Cancel</button>
+        <button id="applyFallbackPasteBtn" type="button" class="btn btn-sky">Insert &amp; Plot</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Install App (iOS / Android) & Offline PWA Bundle Modal -->
+  <div id="installModal" class="hidden modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="modal-card">
+      <div class="modal-top">
+        <div>
+          <h2 id="installModalTitle" class="modal-title">Install App &amp; Enable 100% Offline Mode</h2>
+          <p class="modal-desc">
+            Install GPS Telemetry Map Viewer to your iPhone, iPad, Android, or desktop Home Screen as a standalone app.
+          </p>
+        </div>
+        <button id="closeInstallModalBtn" type="button" class="btn btn-sm btn-dark" aria-label="Close install modal">✕</button>
+      </div>
+
+      <div id="nativeInstallSection" class="hidden info-callout">
+        <strong>Direct Browser Install Available:</strong> Your browser supports one-tap installation.
+        <div style="margin-top:0.55rem;">
+          <button id="triggerNativeInstallBtn" type="button" class="btn btn-emerald">
+            <span>Install Now</span>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:0.8rem;font-weight:700;color:#ffffff;margin-bottom:0.45rem;">
+          iOS Safari Installation Steps (iPhone &amp; iPad):
+        </div>
+        <ol class="step-list">
+          <li class="step-item">
+            <span class="step-num">1</span>
+            <span>Open this page in <strong>Safari</strong> on your iPhone or iPad and tap the <strong>Share</strong> button (square with upward arrow) in the toolbar.</span>
+          </li>
+          <li class="step-item">
+            <span class="step-num">2</span>
+            <span>Scroll down and tap <strong>Add to Home Screen</strong>.</span>
+          </li>
+          <li class="step-item">
+            <span class="step-num">3</span>
+            <span>Ensure <strong>Open as Web App</strong> is switched <strong>ON</strong>, then tap <strong>Add</strong> in the top-right corner.</span>
+          </li>
+        </ol>
+      </div>
+
+      <div class="info-callout">
+        <strong>iOS Offline Service Worker Note:</strong> Apple iOS Safari requires pages to be served over <strong>HTTPS</strong> (for example on GitHub Pages, Netlify, Vercel, or Cloudflare Pages) for native Service Worker offline caching to persist across full app restarts. Once hosted over HTTPS and opened once, all scripts, icons, and viewed map tiles work 100% offline—and the built-in <strong>Offline Grid</strong> map always works anywhere in the world without internet.
+      </div>
+
+      <div style="border-top:1px solid var(--border-subtle);padding-top:0.75rem;">
+        <div style="font-size:0.8rem;font-weight:700;color:#ffffff;margin-bottom:0.3rem;">
+          Self-Host PWA Files (HTTPS)
+        </div>
+        <p class="modal-desc" style="margin-bottom:0.65rem;">
+          Download the 3 standard PWA files (<code>index.html</code>, <code>manifest.webmanifest</code>, and <code>sw.js</code>) to deploy directly to GitHub Pages, Netlify, Vercel, or Cloudflare Pages.
+        </p>
+        <div class="modal-actions" style="justify-content:flex-start;">
+          <button id="downloadPwaFilesBtn" type="button" class="btn btn-sky">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+            </svg>
+            <span>Download PWA Files (index.html, manifest.webmanifest, sw.js)</span>
+          </button>
+          <button id="closeInstallModalFooterBtn" type="button" class="btn btn-dark">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left Column: Telemetry Input + Plotted Points History -->
+    <section class="left-col">
+      <div class="card">
+        <div class="card-header">
+          <label for="telemetryInput" class="card-title">Tracker Telemetry Input</label>
+          <span class="card-hint font-mono">Auto-saved offline · Single or multi-line</span>
+        </div>
+
+        <textarea
+          id="telemetryInput"
+          rows="4"
+          spellcheck="false"
+          class="telemetry-textarea"
+          placeholder="ST:2026/11/30 11:11:48&12110.5869E&1322.4937N&AL:00000000&ST:40400002"
+        >ST:2026/11/30 11:11:48&12110.5869E&1322.4937N&AL:00000000&ST:40400002</textarea>
+
+        <!-- Action Buttons: Paste, Open on Google Maps, Clear, Plot on Map -->
+        <div class="action-grid">
+          <button id="pasteBtn" type="button" class="btn btn-amber">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+            <span>Paste</span>
+          </button>
+
+          <button id="openGoogleMapsActionBtn" type="button" class="btn btn-emerald">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+            <span>Open on Google Maps</span>
+          </button>
+
+          <button id="clearBtn" type="button" class="btn btn-danger">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            <span>Clear</span>
+          </button>
+
+          <button id="plotBtn" type="button" class="btn btn-sky">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Plot on Map</span>
+          </button>
+        </div>
+
+        <div id="statusBanner" class="status-banner">Ready.</div>
+
+        <div class="format-notes">
+          <div>
+            <strong>Tracker format:</strong>
+            <code>ST:YYYY/MM/DD HH:MM:SS&amp;DDDMM.MMMM[E/W]&amp;DDMM.MMMM[N/S]&amp;AL:CODE&amp;ST:CODE</code>
+          </div>
+          <div>
+            <strong>Decimal / Delimiters:</strong>
+            <code>13.374895, 121.176448</code> · supports <code>&amp;</code>, spaces, commas, semicolons, and newlines
+          </div>
+        </div>
+      </div>
+
+      <!-- Plotted Points History -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Plotted Points</h2>
+          <span class="card-hint">Tap a point to focus map</span>
+        </div>
+
+        <div id="pointsEmpty" class="empty-box">No plotted coordinates yet.</div>
+        <ul id="pointsList" class="points-list"></ul>
+      </div>
+    </section>
+
+    <!-- Right Column: Interactive Map + Google Maps Link Bar -->
+    <section class="map-card">
+      <div class="map-toolbar">
+        <div class="layer-group" role="group" aria-label="Map layer toggles">
+          <span style="color:var(--text-muted);font-weight:600;">Layer:</span>
+          <button type="button" data-layer="street" class="layer-btn active">Street</button>
+          <button type="button" data-layer="satellite" class="layer-btn">Satellite</button>
+          <button type="button" data-layer="offline" class="layer-btn">Offline Grid</button>
+        </div>
+
+        <div>
+          <button id="fitAllBtn" type="button" class="btn btn-sm btn-dark">Fit All</button>
+        </div>
+      </div>
+
+      <div class="map-subbar">
+        <div class="active-readout">
+          <span id="activePointLabel" style="color:var(--text-muted);">No point plotted</span>
+          <span id="activeCoordsReadout" style="color:#6ee7b7;font-weight:700;"></span>
+          <span id="activeTimestampReadout" style="color:var(--text-muted);"></span>
+          <span id="activeFlagsReadout" style="color:#93c5fd;"></span>
+        </div>
+
+        <button id="viewOnGoogleMapsBtn" type="button" class="btn btn-sm btn-emerald">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+          </svg>
+          <span>Open on Google Maps</span>
+        </button>
+      </div>
+
+      <div class="map-viewport">
+        <div id="leafletMap"></div>
+
+        <!-- Built-in 100% Offline Tactical Graticule & Vector Canvas Map -->
+        <div id="offlineGridView" class="hidden offline-grid-view">
+          <div class="offline-grid-hud">
+            <span>Tactical Offline Vector Grid · Drag to pan · Scroll / pinch / buttons to zoom · Tap pin to select</span>
+            <div class="hud-controls">
+              <button id="gridZoomInBtn" type="button" class="hud-btn" aria-label="Zoom in">+</button>
+              <button id="gridZoomOutBtn" type="button" class="hud-btn" aria-label="Zoom out">−</button>
+              <button id="gridResetBtn" type="button" class="hud-btn">Reset</button>
+            </div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="offlineCanvas"></canvas>
+            <div id="offlineCanvasReadout" class="canvas-footer-readout">
+              <span>Lat: —, Lng: —</span>
+              <span>Scale: —</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS, STORAGE KEYS & CENTRALIZED APPLICATION STATE
+    // =========================================================================
+    const DEFAULT_TRACKER_STRING =
+      'ST:2026/11/30 11:11:48&12110.5869E&1322.4937N&AL:00000000&ST:40400002';
+
+    const STORAGE_KEYS = {
+      INPUT_TEXT: 'gps_telemetry_input_v2',
+      POINTS_LIST: 'gps_telemetry_points_v2',
+      SELECTED_ID: 'gps_telemetry_selected_v2',
+      ACTIVE_LAYER: 'gps_telemetry_layer_v2'
+    };
+
+    const CACHE_NAME = 'gps-telemetry-cache-v1';
+
+    const state = {
+      points: [],
+      selectedId: null,
+      activeLayerKey: 'street', // 'street' | 'satellite' | 'offline'
+      leafletReady: false,
+      leafletAttempted: false,
+      deferredInstallPrompt: null,
+      iconDataUrls: {
+        icon180: '',
+        icon192: '',
+        icon512: ''
+      },
+      manifestObjectUrl: '',
+      gridView: {
+        zoom: 1,
+        panX: 0,
+        panY: 0,
+        isDragging: false,
+        dragStartX: 0,
+        dragStartY: 0,
+        pointerMoved: false,
+        pinchStartDist: 0,
+        pinchStartZoom: 1
+      }
+    };
+
+    let map = null;
+    let baseLayers = {};
+    let currentLayer = null;
+    let markerGroup = null;
+    let polyline = null;
+    let leafletMarkers = new Map();
+    let toastTimer = null;
+
+    function safeRun(label, fn) {
+      try {
+        const res = fn();
+        if (res && typeof res.catch === 'function') {
+          return res.catch((err) => {
+            console.error(`[${label}] async error:`, err);
+            updateStatus(`${label}: ${err && err.message ? err.message : String(err)}`, true);
+          });
+        }
+        return res;
+      } catch (err) {
+        console.error(`[${label}] error:`, err);
+        updateStatus(`${label}: ${err && err.message ? err.message : String(err)}`, true);
+        return null;
+      }
+    }
+
+    // =========================================================================
+    // 2. IOS / ANDROID PWA ICON GENERATOR, MANIFEST & SERVICE WORKER
+    // =========================================================================
+    function generatePwaIconDataUrl(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      // Deep dark navy background with rounded corners
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, size, size);
+
+      const pad = size * 0.08;
+      const r = size * 0.22;
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, '#0f172a');
+      grad.addColorStop(1, '#091526');
+
+      ctx.beginPath();
+      ctx.moveTo(pad + r, pad);
+      ctx.arcTo(size - pad, pad, size - pad, size - pad, r);
+      ctx.arcTo(size - pad, size - pad, pad, size - pad, r);
+      ctx.arcTo(pad, size - pad, pad, pad, r);
+      ctx.arcTo(pad, pad, size - pad, pad, r);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.lineWidth = Math.max(2, size * 0.018);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+      ctx.stroke();
+
+      // Radar rings
+      const cx = size * 0.5;
+      const cy = size * 0.5;
+      [0.34, 0.23].forEach((factor, i) => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, size * factor, 0, Math.PI * 2);
+        ctx.strokeStyle = i === 0 ? 'rgba(56, 189, 248, 0.25)' : 'rgba(52, 211, 153, 0.35)';
+        ctx.lineWidth = Math.max(1.5, size * 0.012);
+        ctx.stroke();
+      });
+
+      // Crosshairs
+      ctx.beginPath();
+      ctx.moveTo(cx - size * 0.38, cy);
+      ctx.lineTo(cx + size * 0.38, cy);
+      ctx.moveTo(cx, cy - size * 0.38);
+      ctx.lineTo(cx, cy + size * 0.38);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+      ctx.lineWidth = Math.max(1, size * 0.008);
+      ctx.stroke();
+
+      // GPS Pin
+      const pinTopY = cy - size * 0.22;
+      const pinBotY = cy + size * 0.2;
+      const pinRadius = size * 0.13;
+
+      const pinGrad = ctx.createLinearGradient(cx, pinTopY, cx, pinBotY);
+      pinGrad.addColorStop(0, '#38bdf8');
+      pinGrad.addColorStop(1, '#34d399');
+
+      ctx.beginPath();
+      ctx.arc(cx, pinTopY + pinRadius * 0.75, pinRadius, Math.PI * 0.82, Math.PI * 0.18, false);
+      ctx.lineTo(cx, pinBotY);
+      ctx.closePath();
+      ctx.fillStyle = pinGrad;
+      ctx.fill();
+
+      // Pin inner dot
+      ctx.beginPath();
+      ctx.arc(cx, pinTopY + pinRadius * 0.75, pinRadius * 0.42, 0, Math.PI * 2);
+      ctx.fillStyle = '#090d16';
+      ctx.fill();
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function buildManifestJson(icon192, icon512) {
+      return JSON.stringify(
+        {
+          name: 'GPS Telemetry Map Viewer',
+          short_name: 'GPS Telemetry',
+          description: 'Offline-capable NMEA and decimal GPS tracker telemetry plotter with iOS & Android PWA support.',
+          start_url: './',
+          scope: './',
+          display: 'standalone',
+          orientation: 'any',
+          background_color: '#090d16',
+          theme_color: '#090d16',
+          icons: [
+            {
+              src: icon192,
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'any maskable'
+            },
+            {
+              src: icon512,
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any maskable'
+            }
+          ]
+        },
+        null,
+        2
+      );
+    }
+
+    function buildServiceWorkerSource() {
+      return `const CACHE_NAME = '${CACHE_NAME}';
+const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+
+  // Navigation requests: network first with offline cached fallback
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
+          return res;
+        })
+        .catch(() => caches.match(event.request).then((r) => r || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // Cache-first with runtime caching for Leaflet scripts, CSS, and viewed map tiles
+  const isCacheableAsset =
+    url.origin === self.location.origin ||
+    url.hostname.includes('unpkg.com') ||
+    url.hostname.includes('jsdelivr.net') ||
+    url.hostname.includes('openstreetmap.org') ||
+    url.hostname.includes('arcgisonline.com');
+
+  if (isCacheableAsset) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request)
+          .then((res) => {
+            if (res && (res.status === 200 || res.type === 'opaque')) {
+              const copy = res.clone();
+              caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
+            }
+            return res;
+          })
+          .catch(() => cached || new Response('', { status: 504, statusText: 'Offline' }));
+      })
+    );
+  }
+});
+`;
+    }
+
+    async function initPwaAssetsAndServiceWorker() {
+      safeRun('Init PWA Assets', async () => {
+        const icon180 = generatePwaIconDataUrl(180);
+        const icon192 = generatePwaIconDataUrl(192);
+        const icon512 = generatePwaIconDataUrl(512);
+
+        state.iconDataUrls = { icon180, icon192, icon512 };
+
+        const appleLink = document.getElementById('appleTouchIconLink');
+        if (appleLink) appleLink.href = icon180;
+
+        const favLink = document.getElementById('faviconLink');
+        if (favLink) favLink.href = icon192;
+
+        const manifestJson = buildManifestJson(icon192, icon512);
+        const manifestBlob = new Blob([manifestJson], { type: 'application/manifest+json' });
+        state.manifestObjectUrl = URL.createObjectURL(manifestBlob);
+
+        const manifestLink = document.getElementById('manifestLink');
+        if (manifestLink) manifestLink.href = state.manifestObjectUrl;
+
+        // Pre-cache current document snapshot into Cache Storage when available
+        if ('caches' in window && window.isSecureContext) {
+          try {
+            const cache = await caches.open(CACHE_NAME);
+            const htmlDoc = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            await cache.put(
+              new Request(window.location.href),
+              new Response(htmlDoc, {
+                headers: { 'Content-Type': 'text/html; charset=utf-8' }
+              })
+            );
+          } catch (_cacheErr) {
+            // Ignore in sandboxed/file origins
+          }
+        }
+
+        // Register Service Worker if served over HTTPS / localhost, with Blob fallback
+        if ('serviceWorker' in navigator && window.isSecureContext) {
+          try {
+            await navigator.serviceWorker.register('./sw.js', { scope: './' });
+          } catch (_swFileErr) {
+            try {
+              const swBlob = new Blob([buildServiceWorkerSource()], {
+                type: 'application/javascript'
+              });
+              const swUrl = URL.createObjectURL(swBlob);
+              await navigator.serviceWorker.register(swUrl);
+            } catch (_swBlobErr) {
+              // Browsers block Blob SW URLs on some origins; Download PWA Files helper handles self-hosting
+            }
+          }
+        }
+      });
+    }
+
+    function downloadTextFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function handleDownloadPwaBundle() {
+      safeRun('Download PWA Files', () => {
+        const icon192 = state.iconDataUrls.icon192 || generatePwaIconDataUrl(192);
+        const icon512 = state.iconDataUrls.icon512 || generatePwaIconDataUrl(512);
+
+        const manifestContent = buildManifestJson(icon192, icon512);
+        const swContent = buildServiceWorkerSource();
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+        downloadTextFile('index.html', htmlContent, 'text/html;charset=utf-8');
+        setTimeout(() => {
+          downloadTextFile(
+            'manifest.webmanifest',
+            manifestContent,
+            'application/manifest+json;charset=utf-8'
+          );
+        }, 220);
+        setTimeout(() => {
+          downloadTextFile('sw.js', swContent, 'application/javascript;charset=utf-8');
+        }, 440);
+
+        showToast('Downloading index.html, manifest.webmanifest, sw.js');
+      });
+    }
+
+    function updateNetworkStatusPill() {
+      const pill = document.getElementById('networkStatusPill');
+      const text = document.getElementById('networkStatusText');
+      if (!pill || !text) return;
+
+      if (navigator.onLine) {
+        pill.className = 'pill pill-emerald';
+        text.textContent = 'Online · Offline Ready';
+      } else {
+        pill.className = 'pill pill-amber';
+        text.textContent = 'Offline Mode Active';
+      }
+    }
+
+    // =========================================================================
+    // 3. LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    function persistStateToStorage() {
+      try {
+        const textarea = document.getElementById('telemetryInput');
+        if (textarea) {
+          localStorage.setItem(STORAGE_KEYS.INPUT_TEXT, textarea.value);
+        }
+        localStorage.setItem(STORAGE_KEYS.POINTS_LIST, JSON.stringify(state.points));
+        localStorage.setItem(STORAGE_KEYS.SELECTED_ID, state.selectedId || '');
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_LAYER, state.activeLayerKey || 'street');
+      } catch (_storageErr) {
+        // Ignore quota or private mode errors
+      }
+    }
+
+    function restoreStateFromStorage() {
+      try {
+        const savedInput = localStorage.getItem(STORAGE_KEYS.INPUT_TEXT);
+        const savedPointsRaw = localStorage.getItem(STORAGE_KEYS.POINTS_LIST);
+        const savedSelectedId = localStorage.getItem(STORAGE_KEYS.SELECTED_ID);
+        const savedLayer = localStorage.getItem(STORAGE_KEYS.ACTIVE_LAYER);
+
+        const textarea = document.getElementById('telemetryInput');
+        if (savedInput !== null && textarea) {
+          textarea.value = savedInput;
+        }
+
+        if (savedPointsRaw) {
+          const parsed = JSON.parse(savedPointsRaw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            state.points = parsed;
+            state.selectedId =
+              savedSelectedId && parsed.some((p) => p.id === savedSelectedId)
+                ? savedSelectedId
+                : parsed[parsed.length - 1].id;
+          }
+        }
+
+        if (savedLayer && ['street', 'satellite', 'offline'].includes(savedLayer)) {
+          state.activeLayerKey = savedLayer;
+        }
+      } catch (_restoreErr) {
+        // Ignore malformed storage
+      }
+    }
+
+    // =========================================================================
+    // 4. TELEMETRY & NMEA COORDINATE PARSER
+    // =========================================================================
+    function stripQuotesAndEdges(value) {
+      return String(value ?? '')
+        .replace(/^[\s\r\n\u201C\u201D\u2018\u2019"']+|[\s\r\n\u201C\u201D\u2018\u2019"']+$/g, '')
+        .trim();
+    }
+
+    function parseNmeaCoordinate(rawToken) {
+      const token = stripQuotesAndEdges(rawToken).toUpperCase();
+      const match = token.match(/^(\d{3,5}(?:\.\d+)?)([NSWE])$/);
+      if (!match) return null;
+
+      const numericStr = match[1];
+      const hemi = match[2];
+      const dotIndex = numericStr.indexOf('.');
+      const intPart = dotIndex === -1 ? numericStr : numericStr.slice(0, dotIndex);
+
+      if (intPart.length < 3) return null;
+
+      let degDigits;
+      if (hemi === 'N' || hemi === 'S') {
+        degDigits = intPart.length >= 4 ? 2 : intPart.length - 2;
+      } else {
+        degDigits = intPart.length >= 5 ? 3 : intPart.length - 2;
+      }
+
+      if (degDigits < 1 || intPart.length - degDigits < 2) return null;
+
+      const degrees = parseInt(numericStr.slice(0, degDigits), 10);
+      const minutes = parseFloat(numericStr.slice(degDigits));
+
+      if (!Number.isFinite(degrees) || !Number.isFinite(minutes)) return null;
+      if (minutes < 0 || minutes >= 60) return null;
+
+      let decimal = degrees + minutes / 60;
+      if (hemi === 'S' || hemi === 'W') {
+        decimal = -decimal;
+      }
+
+      if (hemi === 'N' || hemi === 'S') {
+        if (decimal < -90 || decimal > 90) return null;
+        return { axis: 'lat', decimal, raw: token };
+      }
+
+      if (hemi === 'E' || hemi === 'W') {
+        if (decimal < -180 || decimal > 180) return null;
+        return { axis: 'lng', decimal, raw: token };
+      }
+
+      return null;
+    }
+
+    function tokenizeTelemetryLine(line) {
+      const tokens = [];
+      let current = '';
+      let i = 0;
+
+      while (i < line.length) {
+        const rest = line.slice(i);
+        const stTsMatch = rest.match(
+          /^(ST:\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}\s+\d{1,2}:\d{2}(?::\d{2})?)/i
+        );
+        if (stTsMatch) {
+          if (stripQuotesAndEdges(current)) {
+            tokens.push(stripQuotesAndEdges(current));
+            current = '';
+          }
+          tokens.push(stripQuotesAndEdges(stTsMatch[1]));
+          i += stTsMatch[1].length;
+          continue;
+        }
+
+        const bareTsMatch = rest.match(
+          /^(\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}\s+\d{1,2}:\d{2}(?::\d{2})?)/
+        );
+        if (bareTsMatch) {
+          if (stripQuotesAndEdges(current)) {
+            tokens.push(stripQuotesAndEdges(current));
+            current = '';
+          }
+          tokens.push(stripQuotesAndEdges(bareTsMatch[1]));
+          i += bareTsMatch[1].length;
+          continue;
+        }
+
+        const ch = line[i];
+        if (ch === '&' || ch === ',' || ch === ';' || /\s/.test(ch)) {
+          if (stripQuotesAndEdges(current)) {
+            tokens.push(stripQuotesAndEdges(current));
+            current = '';
+          }
+          i += 1;
+          continue;
+        }
+
+        current += ch;
+        i += 1;
+      }
+
+      if (stripQuotesAndEdges(current)) {
+        tokens.push(stripQuotesAndEdges(current));
+      }
+
+      return tokens;
+    }
+
+    function parseTelemetryLine(rawLine, lineIdx = 0) {
+      const line = stripQuotesAndEdges(rawLine);
+      if (!line) return null;
+
+      const decimalPairMatch = line.match(
+        /^([+-]?\d+(?:\.\d+)?)\s*[,;\s]+\s*([+-]?\d+(?:\.\d+)?)$/
+      );
+      if (decimalPairMatch) {
+        const lat = parseFloat(decimalPairMatch[1]);
+        const lng = parseFloat(decimalPairMatch[2]);
+        if (
+          Number.isFinite(lat) &&
+          Number.isFinite(lng) &&
+          lat >= -90 &&
+          lat <= 90 &&
+          lng >= -180 &&
+          lng <= 180
+        ) {
+          return {
+            point: {
+              id: `pt-${Date.now()}-${lineIdx}-${Math.random().toString(36).slice(2, 7)}`,
+              rawLine: line,
+              lat,
+              lng,
+              latRaw: `${lat.toFixed(6)}°`,
+              lngRaw: `${lng.toFixed(6)}°`,
+              timestamp: 'N/A',
+              alarm: 'N/A',
+              status: 'DECIMAL'
+            }
+          };
+        }
+      }
+
+      const tokens = tokenizeTelemetryLine(line);
+      if (tokens.length === 0) {
+        return { error: `Empty or malformed telemetry string: "${line}"` };
+      }
+
+      let latObj = null;
+      let lngObj = null;
+      let timestamp = null;
+      let alarm = null;
+      let status = null;
+      let stCount = 0;
+      const numericTokens = [];
+
+      for (const tok of tokens) {
+        const cleanTok = stripQuotesAndEdges(tok);
+        if (!cleanTok) continue;
+        const upper = cleanTok.toUpperCase();
+
+        const nmea = parseNmeaCoordinate(cleanTok);
+        if (nmea) {
+          if (nmea.axis === 'lat') latObj = nmea;
+          else if (nmea.axis === 'lng') lngObj = nmea;
+          continue;
+        }
+
+        if (upper.startsWith('ST:')) {
+          const val = stripQuotesAndEdges(cleanTok.slice(3));
+          stCount += 1;
+          const isDateTime = /^\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}\s+\d{1,2}:\d{2}(?::\d{2})?$/.test(val);
+          if (stCount === 1 && isDateTime && !timestamp) {
+            timestamp = val;
+          } else {
+            status = val || 'N/A';
+          }
+          continue;
+        }
+
+        if (/^\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}\s+\d{1,2}:\d{2}(?::\d{2})?$/.test(cleanTok)) {
+          if (!timestamp) timestamp = cleanTok;
+          continue;
+        }
+
+        if (upper.startsWith('AL:')) {
+          alarm = stripQuotesAndEdges(cleanTok.slice(3)) || 'N/A';
+          continue;
+        }
+
+        if (/^[+-]?\d+(?:\.\d+)?$/.test(cleanTok)) {
+          numericTokens.push(parseFloat(cleanTok));
+        }
+      }
+
+      if ((!latObj || !lngObj) && numericTokens.length >= 2) {
+        const candLat = numericTokens[0];
+        const candLng = numericTokens[1];
+        if (
+          Number.isFinite(candLat) &&
+          Number.isFinite(candLng) &&
+          candLat >= -90 &&
+          candLat <= 90 &&
+          candLng >= -180 &&
+          candLng <= 180
+        ) {
+          latObj = { axis: 'lat', decimal: candLat, raw: `${candLat.toFixed(6)}°` };
+          lngObj = { axis: 'lng', decimal: candLng, raw: `${candLng.toFixed(6)}°` };
+        }
+      }
+
+      if (!latObj || !lngObj) {
+        return {
+          error: `Missing or invalid NMEA N/S latitude or E/W longitude in "${line}"`
+        };
+      }
+
+      return {
+        point: {
+          id: `pt-${Date.now()}-${lineIdx}-${Math.random().toString(36).slice(2, 7)}`,
+          rawLine: line,
+          lat: latObj.decimal,
+          lng: lngObj.decimal,
+          latRaw: latObj.raw,
+          lngRaw: lngObj.raw,
+          timestamp: timestamp || 'N/A',
+          alarm: alarm || 'N/A',
+          status: status || 'N/A'
+        }
+      };
+    }
+
+    function parseInputText(text) {
+      const rawLines = String(text ?? '').split(/\r?\n/);
+      const points = [];
+      const errors = [];
+
+      rawLines.forEach((line, idx) => {
+        if (!stripQuotesAndEdges(line)) return;
+        const result = parseTelemetryLine(line, idx);
+        if (!result) return;
+        if (result.point) {
+          points.push(result.point);
+        } else if (result.error) {
+          errors.push(`Line ${idx + 1}: ${result.error}`);
+        }
+      });
+
+      return { points, errors };
+    }
+
+    function calculateTrailKm(points) {
+      if (!Array.isArray(points) || points.length < 2) return 0;
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const R = 6371;
+      let total = 0;
+
+      for (let i = 1; i < points.length; i++) {
+        const aPt = points[i - 1];
+        const bPt = points[i];
+        const dLat = toRad(bPt.lat - aPt.lat);
+        const dLng = toRad(bPt.lng - aPt.lng);
+        const h =
+          Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(toRad(aPt.lat)) *
+            Math.cos(toRad(bPt.lat)) *
+            Math.sin(dLng / 2) *
+            Math.sin(dLng / 2);
+        total += 2 * R * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+      }
+      return total;
+    }
+
+    function computeBearingDeg(lat1, lng1, lat2, lng2) {
+      const toRad = (d) => (d * Math.PI) / 180;
+      const toDeg = (r) => (r * 180) / Math.PI;
+      const dLng = toRad(lng2 - lng1);
+      const y = Math.sin(dLng) * Math.cos(toRad(lat2));
+      const x =
+        Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) -
+        Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(dLng);
+      return (toDeg(Math.atan2(y, x)) + 360) % 360;
+    }
+
+    // =========================================================================
+    // 5. LEAFLET LOADER WITH CACHE STORAGE & LAYER MANAGEMENT
+    // =========================================================================
+    async function cacheExternalResource(url) {
+      if (!('caches' in window) || !window.isSecureContext) return;
+      try {
+        const cache = await caches.open(CACHE_NAME);
+        const existing = await cache.match(url);
+        if (!existing) {
+          const res = await fetch(url, { mode: 'cors' });
+          if (res && res.ok) {
+            await cache.put(url, res);
+          }
+        }
+      } catch (_err) {
+        // Ignore CORS/offline cache errors
+      }
+    }
+
+    function loadScriptWithTimeout(src, timeoutMs = 3200) {
+      return new Promise((resolve, reject) => {
+        if (window.L && typeof window.L.map === 'function') {
+          resolve();
+          return;
+        }
+
+        const script = document.createElement('script');
+        script.src = src;
+        script.async = true;
+
+        let done = false;
+        const timer = setTimeout(() => {
+          if (!done) {
+            done = true;
+            reject(new Error(`Timeout: ${src}`));
+          }
+        }, timeoutMs);
+
+        script.onload = () => {
+          if (!done) {
+            done = true;
+            clearTimeout(timer);
+            cacheExternalResource(src);
+            resolve();
+          }
+        };
+
+        script.onerror = () => {
+          if (!done) {
+            done = true;
+            clearTimeout(timer);
+            reject(new Error(`Error loading: ${src}`));
+          }
+        };
+
+        document.head.appendChild(script);
+      });
+    }
+
+    function ensureCssLink(href) {
+      if (!document.querySelector(`link[href="${href}"]`)) {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = href;
+        link.onload = () => cacheExternalResource(href);
+        document.head.appendChild(link);
+      }
+    }
+
+    async function ensureLeaflet() {
+      if (window.L && typeof window.L.map === 'function') {
+        state.leafletReady = true;
+        return true;
+      }
+
+      if (!navigator.onLine && !state.leafletReady) {
+        setMapBadge('Offline Vector Grid', 'warn');
+        return false;
+      }
+
+      if (state.leafletAttempted && !state.leafletReady) {
+        return false;
+      }
+
+      state.leafletAttempted = true;
+      setMapBadge('Loading Leaflet…', 'info');
+      ensureCssLink('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
+
+      try {
+        await loadScriptWithTimeout('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', 3000);
+        if (window.L && typeof window.L.map === 'function') {
+          state.leafletReady = true;
+          setMapBadge('Leaflet + Offline Grid', 'ok');
+          return true;
+        }
+      } catch (_errUnpkg) {
+        // Fallback to jsDelivr
+      }
+
+      ensureCssLink('https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css');
+      try {
+        await loadScriptWithTimeout('https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js', 3200);
+        if (window.L && typeof window.L.map === 'function') {
+          state.leafletReady = true;
+          setMapBadge('Leaflet + Offline Grid', 'ok');
+          return true;
+        }
+      } catch (_errJsdelivr) {
+        // Fallback to built-in offline vector grid
+      }
+
+      state.leafletReady = false;
+      setMapBadge('Offline Vector Grid', 'warn');
+      return false;
+    }
+
+    function setMapBadge(text, type) {
+      const badge = document.getElementById('leafletStatusBadge');
+      if (!badge) return;
+      badge.textContent = text;
+      if (type === 'ok') {
+        badge.className = 'pill pill-emerald';
+      } else if (type === 'warn') {
+        badge.className = 'pill pill-amber';
+      } else {
+        badge.className = 'pill pill-sky';
+      }
+    }
+
+    function ensureLeafletMapInstance() {
+      if (!state.leafletReady || !window.L) return false;
+      if (map) {
+        map.invalidateSize();
+        return true;
+      }
+
+      const mapEl = document.getElementById('leafletMap');
+      if (!mapEl) return false;
+
+      map = L.map('leafletMap', {
+        center: [13.374895, 121.176448],
+        zoom: 14,
+        zoomControl: true
+      });
+
+      const attachTileCacheListener = (tileLayer) => {
+        tileLayer.on('tileload', (e) => {
+          if (e && e.tile && e.tile.src && 'caches' in window && window.isSecureContext) {
+            caches
+              .open(CACHE_NAME)
+              .then((c) => fetch(e.tile.src, { mode: 'no-cors' }).then((r) => c.put(e.tile.src, r)))
+              .catch(() => {});
+          }
+        });
+        return tileLayer;
+      };
+
+      baseLayers = {
+        street: attachTileCacheListener(
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+          })
+        ),
+        satellite: attachTileCacheListener(
+          L.tileLayer(
+            'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+            {
+              maxZoom: 19,
+              attribution: 'Tiles &copy; Esri'
+            }
+          )
+        )
+      };
+
+      const startTileKey = state.activeLayerKey === 'satellite' ? 'satellite' : 'street';
+      currentLayer = baseLayers[startTileKey];
+      currentLayer.addTo(map);
+
+      markerGroup = L.layerGroup().addTo(map);
+      polyline = L.polyline([], {
+        color: '#38bdf8',
+        weight: 3.5,
+        opacity: 0.92
+      }).addTo(map);
+
+      map.invalidateSize();
+      return true;
+    }
+
+    function updateLayerButtonStates() {
+      document.querySelectorAll('.layer-btn').forEach((btn) => {
+        const isActive = btn.dataset.layer === state.activeLayerKey;
+        btn.classList.toggle('active', isActive);
+      });
+    }
+
+    function switchLayer(key) {
+      safeRun('Switch Layer', () => {
+        state.activeLayerKey = key;
+        updateLayerButtonStates();
+        persistStateToStorage();
+
+        if (key === 'offline') {
+          syncMapView(null, false);
+          return;
+        }
+
+        if (map && baseLayers[key]) {
+          if (currentLayer) map.removeLayer(currentLayer);
+          currentLayer = baseLayers[key];
+          currentLayer.addTo(map);
+        }
+        syncMapView(null, false);
+      });
+    }
+
+    function syncMapView(focusPointId = null, shouldFitAll = true) {
+      safeRun('Sync Map View', () => {
+        const mapEl = document.getElementById('leafletMap');
+        const gridEl = document.getElementById('offlineGridView');
+
+        const forceOfflineGrid = state.activeLayerKey === 'offline';
+        const hasLeaflet = !forceOfflineGrid && ensureLeafletMapInstance();
+
+        if (!hasLeaflet) {
+          mapEl.classList.add('hidden');
+          gridEl.classList.remove('hidden');
+          renderOfflineGridCanvas();
+          return;
+        }
+
+        gridEl.classList.add('hidden');
+        mapEl.classList.remove('hidden');
+
+        markerGroup.clearLayers();
+        leafletMarkers.clear();
+
+        const latLngs = state.points.map((p) => [p.lat, p.lng]);
+        polyline.setLatLngs(latLngs);
+
+        state.points.forEach((pt, idx) => {
+          const isSelected = pt.id === state.selectedId;
+          const circle = L.circleMarker([pt.lat, pt.lng], {
+            radius: isSelected ? 10 : 7.5,
+            fillColor: isSelected ? '#34d399' : '#38bdf8',
+            color: '#090d16',
+            weight: 2.5,
+            opacity: 1,
+            fillOpacity: 0.95
+          });
+
+          circle.bindPopup(
+            `<div style="font-size:12px;line-height:1.45;min-width:185px;">
+              <div style="font-weight:700;color:#7dd3fc;">Point #${idx + 1}</div>
+              <div style="font-family:monospace;">Lat: <span style="color:#6ee7b7;">${pt.lat.toFixed(6)}°</span></div>
+              <div style="font-family:monospace;">Lng: <span style="color:#7dd3fc;">${pt.lng.toFixed(6)}°</span></div>
+              <div style="font-family:monospace;font-size:11px;color:#cbd5e1;">ST: ${escapeHtml(pt.timestamp)} · AL: ${escapeHtml(pt.alarm)}</div>
+            </div>`
+          );
+
+          circle.on('click', () => {
+            selectPointById(pt.id, { panTo: false, openPopup: true });
+          });
+
+          circle.addTo(markerGroup);
+          leafletMarkers.set(pt.id, circle);
+        });
+
+        requestAnimationFrame(() => {
+          if (!map) return;
+          map.invalidateSize();
+
+          if (state.points.length === 0) return;
+
+          if (focusPointId) {
+            const target = state.points.find((p) => p.id === focusPointId);
+            if (target) {
+              map.setView([target.lat, target.lng], Math.max(map.getZoom(), 15), { animate: true });
+              const m = leafletMarkers.get(focusPointId);
+              if (m) m.openPopup();
+            }
+            return;
+          }
+
+          if (shouldFitAll) {
+            fitAllMapBounds(false);
+          }
+        });
+      });
+    }
+
+    function fitAllMapBounds(openPopupOnSingle = false) {
+      safeRun('Fit All', () => {
+        if (state.activeLayerKey === 'offline' || !map || state.points.length === 0) {
+          resetOfflineGridView();
+          renderOfflineGridCanvas();
+          showToast('Fitted view to coordinates');
+          return;
+        }
+
+        map.invalidateSize();
+        if (state.points.length === 1) {
+          const only = state.points[0];
+          map.setView([only.lat, only.lng], 15, { animate: true });
+          if (openPopupOnSingle) {
+            const m = leafletMarkers.get(only.id);
+            if (m) m.openPopup();
+          }
+        } else {
+          const bounds = L.latLngBounds(state.points.map((p) => [p.lat, p.lng]));
+          map.fitBounds(bounds, { padding: [45, 45], maxZoom: 16, animate: true });
+        }
+        showToast('Fitted map to plotted points');
+      });
+    }
+
+    // =========================================================================
+    // 6. TACTICAL OFFLINE VECTOR & GRATICULE CANVAS MAP
+    // =========================================================================
+    function resetOfflineGridView() {
+      state.gridView.zoom = 1;
+      state.gridView.panX = 0;
+      state.gridView.panY = 0;
+    }
+
+    function getGridBounds() {
+      if (state.points.length === 0) {
+        return { minLat: 13.35, maxLat: 13.40, minLng: 121.15, maxLng: 121.20 };
+      }
+      let minLat = Infinity;
+      let maxLat = -Infinity;
+      let minLng = Infinity;
+      let maxLng = -Infinity;
+
+      for (const pt of state.points) {
+        if (pt.lat < minLat) minLat = pt.lat;
+        if (pt.lat > maxLat) maxLat = pt.lat;
+        if (pt.lng < minLng) minLng = pt.lng;
+        if (pt.lng > maxLng) maxLng = pt.lng;
+      }
+
+      const latPad = Math.max((maxLat - minLat) * 0.25, 0.004);
+      const lngPad = Math.max((maxLng - minLng) * 0.25, 0.004);
+
+      return {
+        minLat: minLat - latPad,
+        maxLat: maxLat + latPad,
+        minLng: minLng - lngPad,
+        maxLng: maxLng + lngPad
+      };
+    }
+
+    function geoToCanvas(lat, lng, width, height, bounds) {
+      const pad = 44;
+      const innerW = Math.max(80, width - pad * 2);
+      const innerH = Math.max(80, height - pad * 2);
+
+      const normX = (lng - bounds.minLng) / Math.max(bounds.maxLng - bounds.minLng, 1e-6);
+      const normY = (lat - bounds.minLat) / Math.max(bounds.maxLat - bounds.minLat, 1e-6);
+
+      const baseX = pad + normX * innerW;
+      const baseY = height - pad - normY * innerH;
+
+      const cx = width / 2;
+      const cy = height / 2;
+
+      return {
+        x: cx + (baseX - cx) * state.gridView.zoom + state.gridView.panX,
+        y: cy + (baseY - cy) * state.gridView.zoom + state.gridView.panY
+      };
+    }
+
+    function canvasToGeo(x, y, width, height, bounds) {
+      const pad = 44;
+      const innerW = Math.max(80, width - pad * 2);
+      const innerH = Math.max(80, height - pad * 2);
+      const cx = width / 2;
+      const cy = height / 2;
+
+      const baseX = cx + (x - state.gridView.panX - cx) / state.gridView.zoom;
+      const baseY = cy + (y - state.gridView.panY - cy) / state.gridView.zoom;
+
+      const normX = (baseX - pad) / innerW;
+      const normY = (height - pad - baseY) / innerH;
+
+      return {
+        lng: bounds.minLng + normX * (bounds.maxLng - bounds.minLng),
+        lat: bounds.minLat + normY * (bounds.maxLat - bounds.minLat)
+      };
+    }
+
+    function renderOfflineGridCanvas() {
+      safeRun('Render Offline Grid Canvas', () => {
+        const canvas = document.getElementById('offlineCanvas');
+        if (!canvas) return;
+
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const width = Math.max(260, Math.floor(rect.width || 560));
+        const height = Math.max(220, Math.floor(rect.height || 360));
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Tactical radar background
+        ctx.fillStyle = '#070b14';
+        ctx.fillRect(0, 0, width, height);
+
+        const bounds = getGridBounds();
+        const topLeftGeo = canvasToGeo(0, 0, width, height, bounds);
+        const botRightGeo = canvasToGeo(width, height, width, height, bounds);
+
+        const visMinLng = Math.min(topLeftGeo.lng, botRightGeo.lng);
+        const visMaxLng = Math.max(topLeftGeo.lng, botRightGeo.lng);
+        const visMinLat = Math.min(topLeftGeo.lat, botRightGeo.lat);
+        const visMaxLat = Math.max(topLeftGeo.lat, botRightGeo.lat);
+
+        const rawStep = Math.max(visMaxLng - visMinLng, visMaxLat - visMinLat) / 5;
+        const mag = Math.pow(10, Math.floor(Math.log10(Math.max(rawStep, 1e-6))));
+        const step = rawStep / mag < 2 ? mag : rawStep / mag < 5 ? 2 * mag : 5 * mag;
+
+        // Draw Latitude & Longitude Graticule Lines
+        ctx.font = '10px monospace';
+        ctx.textBaseline = 'top';
+
+        const startLng = Math.floor(visMinLng / step) * step;
+        for (let lng = startLng; lng <= visMaxLng + step; lng += step) {
+          const pTop = geoToCanvas(visMaxLat, lng, width, height, bounds);
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(pTop.x, 0);
+          ctx.lineTo(pTop.x, height);
+          ctx.stroke();
+
+          if (pTop.x >= 4 && pTop.x <= width - 58) {
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.75)';
+            ctx.fillText(`${lng.toFixed(4)}°E`, pTop.x + 4, 6);
+          }
+        }
+
+        const startLat = Math.floor(visMinLat / step) * step;
+        for (let lat = startLat; lat <= visMaxLat + step; lat += step) {
+          const pLeft = geoToCanvas(lat, visMinLng, width, height, bounds);
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(0, pLeft.y);
+          ctx.lineTo(width, pLeft.y);
+          ctx.stroke();
+
+          if (pLeft.y >= 18 && pLeft.y <= height - 34) {
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.75)';
+            ctx.fillText(`${lat.toFixed(4)}°N`, 6, pLeft.y + 3);
+          }
+        }
+
+        // Compass Rose (Top-Right)
+        const roseX = width - 34;
+        const roseY = 38;
+        const roseR = 18;
+        ctx.beginPath();
+        ctx.arc(roseX, roseY, roseR, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(roseX, roseY - 12);
+        ctx.lineTo(roseX - 4, roseY + 3);
+        ctx.lineTo(roseX, roseY);
+        ctx.lineTo(roseX + 4, roseY + 3);
+        ctx.closePath();
+        ctx.fillStyle = '#38bdf8';
+        ctx.fill();
+
+        ctx.fillStyle = '#e0f2fe';
+        ctx.font = 'bold 9px monospace';
+        ctx.fillText('N', roseX - 3, roseY - 23);
+
+        // Project all plotted points
+        const projected = state.points.map((pt, index) => {
+          const pos = geoToCanvas(pt.lat, pt.lng, width, height, bounds);
+          return { point: pt, index, x: pos.x, y: pos.y };
+        });
+
+        if (projected.length === 0) {
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '13px monospace';
+          ctx.fillText('No coordinates plotted. Enter or paste telemetry to plot.', 20, height / 2);
+          const readoutEl = document.getElementById('offlineCanvasReadout');
+          if (readoutEl) {
+            readoutEl.innerHTML = '<span>Lat: —, Lng: —</span><span>Zoom: 1.0x</span>';
+          }
+          return;
+        }
+
+        // Route path + segment distance & bearing labels
+        if (projected.length > 1) {
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          projected.forEach((item, i) => {
+            if (i === 0) ctx.moveTo(item.x, item.y);
+            else ctx.lineTo(item.x, item.y);
+          });
+          ctx.stroke();
+
+          for (let i = 1; i < projected.length; i++) {
+            const a = projected[i - 1];
+            const b = projected[i];
+            const segKm = calculateTrailKm([a.point, b.point]);
+            const brg = computeBearingDeg(a.point.lat, a.point.lng, b.point.lat, b.point.lng);
+            const midX = (a.x + b.x) / 2;
+            const midY = (a.y + b.y) / 2;
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.fillRect(midX - 42, midY - 9, 84, 16);
+            ctx.fillStyle = '#7dd3fc';
+            ctx.font = '10px monospace';
+            ctx.fillText(`${segKm.toFixed(2)}km · ${Math.round(brg)}°`, midX - 39, midY - 6);
+          }
+        }
+
+        // Draw Coordinate Pins
+        projected.forEach((item) => {
+          const isSelected = item.point.id === state.selectedId;
+
+          if (isSelected) {
+            ctx.beginPath();
+            ctx.arc(item.x, item.y, 16, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(52, 211, 153, 0.2)';
+            ctx.fill();
+          }
+
+          ctx.beginPath();
+          ctx.arc(item.x, item.y, isSelected ? 8.5 : 6.5, 0, Math.PI * 2);
+          ctx.fillStyle = isSelected ? '#34d399' : '#38bdf8';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#090d16';
+          ctx.stroke();
+
+          const label = `#${item.index + 1} (${item.point.lat.toFixed(5)}, ${item.point.lng.toFixed(5)})`;
+          ctx.font = '11px monospace';
+          const textW = ctx.measureText(label).width;
+          ctx.fillStyle = 'rgba(9, 13, 22, 0.86)';
+          ctx.fillRect(item.x + 10, item.y - 12, textW + 8, 17);
+          ctx.fillStyle = isSelected ? '#6ee7b7' : '#f8fafc';
+          ctx.fillText(label, item.x + 14, item.y - 9);
+        });
+
+        // Scale bar (km)
+        const midLat = (visMinLat + visMaxLat) / 2;
+        const kmPerDegLng = 111.32 * Math.cos((midLat * Math.PI) / 180);
+        const visibleKm = Math.max(0.01, (visMaxLng - visMinLng) * kmPerDegLng);
+        const scaleBarKm = visibleKm / 4;
+
+        const activePt =
+          state.points.find((p) => p.id === state.selectedId) || state.points[state.points.length - 1];
+        const readoutEl = document.getElementById('offlineCanvasReadout');
+        if (readoutEl && activePt) {
+          readoutEl.innerHTML = `<span>Active: ${activePt.lat.toFixed(6)}°, ${activePt.lng.toFixed(6)}°</span><span>Scale ≈ ${scaleBarKm.toFixed(2)} km · Zoom ${state.gridView.zoom.toFixed(1)}x</span>`;
+        }
+      });
+    }
+
+    function bindOfflineGridCanvasEvents() {
+      safeRun('Bind Offline Grid Canvas', () => {
+        const canvas = document.getElementById('offlineCanvas');
+        if (!canvas) return;
+
+        // Mouse drag pan
+        canvas.addEventListener('mousedown', (e) => {
+          state.gridView.isDragging = true;
+          state.gridView.pointerMoved = false;
+          state.gridView.dragStartX = e.clientX - state.gridView.panX;
+          state.gridView.dragStartY = e.clientY - state.gridView.panY;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!state.gridView.isDragging) return;
+          const nx = e.clientX - state.gridView.dragStartX;
+          const ny = e.clientY - state.gridView.dragStartY;
+          if (Math.abs(nx - state.gridView.panX) > 2 || Math.abs(ny - state.gridView.panY) > 2) {
+            state.gridView.pointerMoved = true;
+          }
+          state.gridView.panX = nx;
+          state.gridView.panY = ny;
+          renderOfflineGridCanvas();
+        });
+
+        window.addEventListener('mouseup', () => {
+          state.gridView.isDragging = false;
+        });
+
+        // Touch pan & pinch-to-zoom for iOS Safari
+        canvas.addEventListener(
+          'touchstart',
+          (e) => {
+            if (e.touches.length === 1) {
+              state.gridView.isDragging = true;
+              state.gridView.pointerMoved = false;
+              state.gridView.dragStartX = e.touches[0].clientX - state.gridView.panX;
+              state.gridView.dragStartY = e.touches[0].clientY - state.gridView.panY;
+            } else if (e.touches.length === 2) {
+              state.gridView.isDragging = false;
+              state.gridView.pinchStartDist = Math.hypot(
+                e.touches[0].clientX - e.touches[1].clientX,
+                e.touches[0].clientY - e.touches[1].clientY
+              );
+              state.gridView.pinchStartZoom = state.gridView.zoom;
+            }
+          },
+          { passive: true }
+        );
+
+        canvas.addEventListener(
+          'touchmove',
+          (e) => {
+            if (e.touches.length === 1 && state.gridView.isDragging) {
+              e.preventDefault();
+              const nx = e.touches[0].clientX - state.gridView.dragStartX;
+              const ny = e.touches[0].clientY - state.gridView.dragStartY;
+              if (Math.abs(nx - state.gridView.panX) > 2 || Math.abs(ny - state.gridView.panY) > 2) {
+                state.gridView.pointerMoved = true;
+              }
+              state.gridView.panX = nx;
+              state.gridView.panY = ny;
+              renderOfflineGridCanvas();
+            } else if (e.touches.length === 2 && state.gridView.pinchStartDist > 0) {
+              e.preventDefault();
+              const dist = Math.hypot(
+                e.touches[0].clientX - e.touches[1].clientX,
+                e.touches[0].clientY - e.touches[1].clientY
+              );
+              const ratio = dist / state.gridView.pinchStartDist;
+              state.gridView.zoom = Math.min(8, Math.max(0.4, state.gridView.pinchStartZoom * ratio));
+              renderOfflineGridCanvas();
+            }
+          },
+          { passive: false }
+        );
+
+        canvas.addEventListener('touchend', () => {
+          state.gridView.isDragging = false;
+          state.gridView.pinchStartDist = 0;
+        });
+
+        // Mouse wheel zoom
+        canvas.addEventListener(
+          'wheel',
+          (e) => {
+            e.preventDefault();
+            const factor = e.deltaY < 0 ? 1.18 : 0.85;
+            state.gridView.zoom = Math.min(8, Math.max(0.4, state.gridView.zoom * factor));
+            renderOfflineGridCanvas();
+          },
+          { passive: false }
+        );
+
+        // Tap / click pin selection
+        canvas.addEventListener('click', (e) => {
+          if (state.gridView.pointerMoved) return;
+          const rect = canvas.getBoundingClientRect();
+          const cx = e.clientX - rect.left;
+          const cy = e.clientY - rect.top;
+          const bounds = getGridBounds();
+
+          let nearest = null;
+          let minDist = 20;
+          state.points.forEach((pt) => {
+            const pos = geoToCanvas(pt.lat, pt.lng, rect.width, rect.height, bounds);
+            const dist = Math.hypot(pos.x - cx, pos.y - cy);
+            if (dist <= minDist) {
+              minDist = dist;
+              nearest = pt;
+            }
+          });
+
+          if (nearest) {
+            selectPointById(nearest.id, { panTo: false, openPopup: false });
+          }
+        });
+
+        document.getElementById('gridZoomInBtn').addEventListener('click', () => {
+          state.gridView.zoom = Math.min(8, state.gridView.zoom * 1.25);
+          renderOfflineGridCanvas();
+        });
+
+        document.getElementById('gridZoomOutBtn').addEventListener('click', () => {
+          state.gridView.zoom = Math.max(0.4, state.gridView.zoom * 0.8);
+          renderOfflineGridCanvas();
+        });
+
+        document.getElementById('gridResetBtn').addEventListener('click', () => {
+          resetOfflineGridView();
+          renderOfflineGridCanvas();
+        });
+      });
+    }
+
+    // =========================================================================
+    // 7. UI RENDERING, CLIPBOARD, GOOGLE MAPS & INSTALL MODAL ACTIONS
+    // =========================================================================
+    function updateStatus(message, isError = false) {
+      const banner = document.getElementById('statusBanner');
+      if (!banner) return;
+      banner.textContent = message;
+      banner.className = isError ? 'status-banner status-err' : 'status-banner status-ok';
+    }
+
+    function showToast(message) {
+      const banner = document.getElementById('toastBanner');
+      const msgEl = document.getElementById('toastMessage');
+      if (!banner || !msgEl) return;
+      msgEl.textContent = message;
+      banner.classList.add('visible');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.remove('visible');
+      }, 2400);
+    }
+
+    function refreshBadges() {
+      const count = state.points.length;
+      const distKm = calculateTrailKm(state.points);
+      document.getElementById('pointCounterBadge').textContent = `${count} pt${count === 1 ? '' : 's'}`;
+      document.getElementById('trailDistanceBadge').textContent = `${distKm.toFixed(2)} km`;
+    }
+
+    function updateGoogleMapsBar() {
+      const labelEl = document.getElementById('activePointLabel');
+      const coordsEl = document.getElementById('activeCoordsReadout');
+      const tsEl = document.getElementById('activeTimestampReadout');
+      const flagsEl = document.getElementById('activeFlagsReadout');
+
+      const idx = state.points.findIndex((p) => p.id === state.selectedId);
+      const pt = idx >= 0 ? state.points[idx] : state.points[state.points.length - 1];
+
+      if (!pt) {
+        labelEl.textContent = 'No point plotted';
+        coordsEl.textContent = '';
+        tsEl.textContent = '';
+        flagsEl.textContent = '';
+        return;
+      }
+
+      const activeIdx = idx >= 0 ? idx : state.points.length - 1;
+      labelEl.textContent = `Point #${activeIdx + 1}/${state.points.length}:`;
+      coordsEl.textContent = `${pt.lat.toFixed(6)}, ${pt.lng.toFixed(6)}`;
+      tsEl.textContent = pt.timestamp && pt.timestamp !== 'N/A' ? `· ${pt.timestamp}` : '';
+      flagsEl.textContent = `· AL:${pt.alarm} · ST:${pt.status}`;
+    }
+
+    function selectPointById(id, opts = { panTo: false, openPopup: false }) {
+      safeRun('Select Point', () => {
+        state.selectedId = id;
+        persistStateToStorage();
+        updateGoogleMapsBar();
+        renderHistory();
+        syncMapView(opts.panTo ? id : null, false);
+        if (opts.openPopup && id && leafletMarkers.has(id)) {
+          const m = leafletMarkers.get(id);
+          if (m) m.openPopup();
+        }
+      });
+    }
+
+    function renderHistory() {
+      const emptyEl = document.getElementById('pointsEmpty');
+      const listEl = document.getElementById('pointsList');
+
+      if (state.points.length === 0) {
+        emptyEl.classList.remove('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      listEl.innerHTML = '';
+
+      state.points.forEach((pt, idx) => {
+        const isSelected = pt.id === state.selectedId;
+        const li = document.createElement('li');
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = isSelected ? 'point-item-btn selected' : 'point-item-btn';
+
+        btn.innerHTML = `
+          <div class="point-item-top">
+            <span>#${idx + 1} · ${pt.lat.toFixed(6)}, ${pt.lng.toFixed(6)}</span>
+            <span style="color:#38bdf8;font-size:11px;">Focus →</span>
+          </div>
+          <div class="point-item-meta">
+            <span class="meta-badge">ST: ${escapeHtml(pt.timestamp)}</span>
+            <span class="meta-badge">AL: ${escapeHtml(pt.alarm)}</span>
+            <span class="meta-badge">ST: ${escapeHtml(pt.status)}</span>
+          </div>
+        `;
+
+        btn.addEventListener('click', () => {
+          selectPointById(pt.id, { panTo: true, openPopup: true });
+        });
+
+        li.appendChild(btn);
+        listEl.appendChild(li);
+      });
+    }
+
+    async function plotCurrentTextarea(sourceLabel = 'Plotted') {
+      await ensureLeaflet();
+
+      const textarea = document.getElementById('telemetryInput');
+      const { points, errors } = parseInputText(textarea.value);
+
+      if (points.length === 0) {
+        state.points = [];
+        state.selectedId = null;
+        persistStateToStorage();
+        refreshBadges();
+        updateGoogleMapsBar();
+        renderHistory();
+        syncMapView(null, false);
+        updateStatus(
+          errors.length > 0 ? errors.join('\n') : 'No valid coordinates found in input.',
+          true
+        );
+        return;
+      }
+
+      state.points = points;
+      state.selectedId = points[points.length - 1].id;
+      resetOfflineGridView();
+      persistStateToStorage();
+      refreshBadges();
+      updateGoogleMapsBar();
+      renderHistory();
+      syncMapView(null, true);
+
+      const summary = points.map(
+        (p, i) =>
+          `#${i + 1}: ${p.lat.toFixed(6)}, ${p.lng.toFixed(6)} (${p.latRaw} / ${p.lngRaw}) · ST:${p.timestamp}`
+      );
+      if (errors.length > 0) {
+        summary.push(...errors);
+      }
+      updateStatus(`${sourceLabel} ${points.length} point(s):\n${summary.join('\n')}`, errors.length > 0);
+    }
+
+    async function applyPastedTextToInput(pastedText) {
+      const cleaned = stripQuotesAndEdges(pastedText);
+      if (!cleaned) {
+        updateStatus('Pasted text was empty.', true);
+        showToast('Nothing to paste');
+        return;
+      }
+
+      const textarea = document.getElementById('telemetryInput');
+      const current = textarea.value.trim();
+
+      if (!current || current === DEFAULT_TRACKER_STRING) {
+        textarea.value = cleaned;
+      } else {
+        textarea.value = `${current}\n${cleaned}`;
+      }
+
+      showToast('Pasted & plotting coordinates');
+      await plotCurrentTextarea('Pasted & plotted');
+    }
+
+    function openPasteFallbackModal(reasonText) {
+      const modal = document.getElementById('pasteFallbackModal');
+      const reasonEl = document.getElementById('pasteModalReason');
+      const fallbackArea = document.getElementById('fallbackPasteTextarea');
+
+      if (reasonText) {
+        reasonEl.textContent = reasonText;
+      }
+      fallbackArea.value = '';
+      modal.classList.remove('hidden');
+      setTimeout(() => fallbackArea.focus(), 40);
+    }
+
+    function closePasteFallbackModal() {
+      document.getElementById('pasteFallbackModal').classList.add('hidden');
+    }
+
+    async function handlePasteButtonClick() {
+      if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+        try {
+          const text = await navigator.clipboard.readText();
+          if (typeof text === 'string' && text.trim().length > 0) {
+            await applyPastedTextToInput(text);
+            return;
+          }
+          openPasteFallbackModal(
+            'Clipboard is empty or unreadable in this context. Paste your telemetry below.'
+          );
+          return;
+        } catch (_err) {
+          openPasteFallbackModal(
+            'Browser blocked automatic clipboard read. Paste your telemetry below (Ctrl+V / Cmd+V or tap Paste).'
+          );
+          return;
+        }
+      }
+
+      openPasteFallbackModal(
+        'Clipboard API is unavailable in this environment. Paste your telemetry below.'
+      );
+    }
+
+    /**
+     * Opens https://www.google.com/maps?q=<lat>,<lng> in a new tab using
+     * window.open with a temporary <a> element click fallback if popups are blocked.
+     */
+    function openGoogleMaps(lat, lng, label = 'Coordinate') {
+      const latNum = Number(lat);
+      const lngNum = Number(lng);
+      if (!Number.isFinite(latNum) || !Number.isFinite(lngNum)) {
+        updateStatus('Cannot open Google Maps — invalid numeric coordinates.', true);
+        showToast('Invalid coordinate');
+        return false;
+      }
+
+      const url = `https://www.google.com/maps?q=${latNum.toFixed(6)},${lngNum.toFixed(6)}`;
+      let opened = null;
+      try {
+        opened = window.open(url, '_blank', 'noopener,noreferrer');
+      } catch (_popupErr) {
+        opened = null;
+      }
+
+      if (!opened) {
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.target = '_blank';
+        anchor.rel = 'noopener noreferrer';
+        anchor.style.position = 'fixed';
+        anchor.style.left = '-9999px';
+        document.body.appendChild(anchor);
+        anchor.click();
+        document.body.removeChild(anchor);
+      }
+
+      updateStatus(
+        `Opened Google Maps for ${label}: ${latNum.toFixed(6)}, ${lngNum.toFixed(6)}`,
+        false
+      );
+      showToast('Opened in Google Maps');
+      return true;
+    }
+
+    async function handleOpenGoogleMapsAction() {
+      let idx = state.points.findIndex((p) => p.id === state.selectedId);
+      let activePt = idx >= 0 ? state.points[idx] : state.points[state.points.length - 1];
+
+      if (!activePt) {
+        const textarea = document.getElementById('telemetryInput');
+        const { points, errors } = parseInputText(textarea ? textarea.value : '');
+        if (points.length > 0) {
+          state.points = points;
+          state.selectedId = points[points.length - 1].id;
+          persistStateToStorage();
+          refreshBadges();
+          updateGoogleMapsBar();
+          renderHistory();
+          activePt = points[points.length - 1];
+          idx = points.length - 1;
+        } else {
+          const msg =
+            errors.length > 0
+              ? `Cannot open Google Maps — no valid coordinate found:\n${errors.join('\n')}`
+              : 'Cannot open Google Maps — enter or paste a valid coordinate first.';
+          updateStatus(msg, true);
+          showToast('No valid coordinate to open');
+          return;
+        }
+      }
+
+      const pointLabel = `Point #${idx >= 0 ? idx + 1 : state.points.length}`;
+      openGoogleMaps(activePt.lat, activePt.lng, pointLabel);
+    }
+
+    function handleClearButtonClick() {
+      safeRun('Clear', () => {
+        document.getElementById('telemetryInput').value = '';
+        state.points = [];
+        state.selectedId = null;
+        resetOfflineGridView();
+        persistStateToStorage();
+        refreshBadges();
+        updateGoogleMapsBar();
+        renderHistory();
+        syncMapView(null, false);
+        updateStatus('Cleared input and plotted points.', false);
+        showToast('Cleared');
+      });
+    }
+
+    function openInstallModal() {
+      const modal = document.getElementById('installModal');
+      const nativeSec = document.getElementById('nativeInstallSection');
+      if (state.deferredInstallPrompt) {
+        nativeSec.classList.remove('hidden');
+      } else {
+        nativeSec.classList.add('hidden');
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeInstallModal() {
+      document.getElementById('installModal').classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 8. EVENT WIRING & BOOTSTRAP
+    // =========================================================================
+    function wireAllEventListeners() {
+      const textarea = document.getElementById('telemetryInput');
+
+      document.getElementById('pasteBtn').addEventListener('click', () => {
+        safeRun('Paste Button', handlePasteButtonClick);
+      });
+
+      document.getElementById('openGoogleMapsActionBtn').addEventListener('click', () => {
+        safeRun('Open on Google Maps Button', handleOpenGoogleMapsAction);
+      });
+
+      document.getElementById('viewOnGoogleMapsBtn').addEventListener('click', () => {
+        safeRun('Map Bar Open on Google Maps Button', handleOpenGoogleMapsAction);
+      });
+
+      document.getElementById('clearBtn').addEventListener('click', () => {
+        safeRun('Clear Button', handleClearButtonClick);
+      });
+
+      document.getElementById('plotBtn').addEventListener('click', () => {
+        safeRun('Plot on Map Button', () => plotCurrentTextarea('Plotted'));
+      });
+
+      document.getElementById('fitAllBtn').addEventListener('click', () => {
+        safeRun('Fit All Button', () => fitAllMapBounds(true));
+      });
+
+      document.querySelectorAll('.layer-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          safeRun('Layer Button', () => switchLayer(btn.dataset.layer));
+        });
+      });
+
+      if (textarea) {
+        textarea.addEventListener('input', () => {
+          persistStateToStorage();
+        });
+
+        textarea.addEventListener('paste', () => {
+          safeRun('Textarea Paste', () => {
+            setTimeout(() => {
+              safeRun('Auto-Plot After Paste', () => plotCurrentTextarea('Pasted & plotted'));
+            }, 0);
+          });
+        });
+      }
+
+      // Paste fallback modal buttons
+      document.getElementById('closePasteModalBtn').addEventListener('click', closePasteFallbackModal);
+      document.getElementById('cancelPasteModalBtn').addEventListener('click', closePasteFallbackModal);
+      document.getElementById('applyFallbackPasteBtn').addEventListener('click', () => {
+        safeRun('Apply Fallback Paste', async () => {
+          const val = document.getElementById('fallbackPasteTextarea').value;
+          closePasteFallbackModal();
+          await applyPastedTextToInput(val);
+        });
+      });
+
+      // Install App (iOS / Android) & PWA Bundle modal buttons
+      document.getElementById('installAppBtn').addEventListener('click', () => {
+        safeRun('Open Install Modal', () => {
+          if (state.deferredInstallPrompt) {
+            state.deferredInstallPrompt.prompt();
+            state.deferredInstallPrompt.userChoice.finally(() => {
+              state.deferredInstallPrompt = null;
+            });
+          } else {
+            openInstallModal();
+          }
+        });
+      });
+
+      document.getElementById('triggerNativeInstallBtn').addEventListener('click', () => {
+        safeRun('Trigger Native Install', async () => {
+          if (state.deferredInstallPrompt) {
+            state.deferredInstallPrompt.prompt();
+            await state.deferredInstallPrompt.userChoice;
+            state.deferredInstallPrompt = null;
+            closeInstallModal();
+          }
+        });
+      });
+
+      document.getElementById('closeInstallModalBtn').addEventListener('click', closeInstallModal);
+      document.getElementById('closeInstallModalFooterBtn').addEventListener('click', closeInstallModal);
+      document.getElementById('downloadPwaFilesBtn').addEventListener('click', handleDownloadPwaBundle);
+
+      // Capture beforeinstallprompt on Chrome / Edge / Android
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        state.deferredInstallPrompt = e;
+      });
+
+      // Online / Offline connectivity listeners
+      window.addEventListener('online', () => {
+        updateNetworkStatusPill();
+        showToast('Back online');
+        ensureLeaflet().then(() => syncMapView(null, false));
+      });
+
+      window.addEventListener('offline', () => {
+        updateNetworkStatusPill();
+        showToast('Offline mode active — local grid & cached tiles ready');
+      });
+
+      bindOfflineGridCanvasEvents();
+
+      window.addEventListener('resize', () => {
+        safeRun('Window Resize', () => {
+          if (map) map.invalidateSize();
+          if (!document.getElementById('offlineGridView').classList.contains('hidden')) {
+            renderOfflineGridCanvas();
+          }
+        });
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      safeRun('App Bootstrap', async () => {
+        updateNetworkStatusPill();
+        await initPwaAssetsAndServiceWorker();
+        restoreStateFromStorage();
+        updateLayerButtonStates();
+        wireAllEventListeners();
+
+        if (state.points.length > 0) {
+          await ensureLeaflet();
+          refreshBadges();
+          updateGoogleMapsBar();
+          renderHistory();
+          syncMapView(null, true);
+          updateStatus(`Restored ${state.points.length} saved point(s) from offline storage.`, false);
+        } else {
+          await plotCurrentTextarea('Plotted default on load');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
